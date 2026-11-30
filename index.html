@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Қызметтік іссапар: кроссворд</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--fg:#1a1a1a;--mut:#666;--ln:#222;--pn:#f1f3f6;--ac:#1f4e8c;--hl:#dbe8fb;--cur:#ffe58a;--ok:#cfeccf;--no:#f6cccc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#eee;--mut:#aaa;--ln:#aaa;--pn:#25272b;--ac:#7fb0f0;--hl:#27456b;--cur:#7a6511;--ok:#1f4a28;--no:#5c2626}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#eee;--mut:#aaa;--ln:#aaa;--pn:#25272b;--ac:#7fb0f0;--hl:#27456b;--cur:#7a6511;--ok:#1f4a28;--no:#5c2626}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}.sub{color:var(--mut);margin:0 0 14px}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+button{font:15px Arial;padding:9px 14px;border:1px solid var(--ln);background:var(--pn);color:var(--fg);border-radius:6px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+@media (prefers-color-scheme:dark){button.p{color:#111}}
+.t{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut)}
+.cur{background:var(--pn);border-left:4px solid var(--ac);padding:10px 14px;margin-bottom:14px;min-height:48px}
+.lay{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.gw{max-width:100%;overflow-x:auto}
+#g{display:grid;grid-template-columns:repeat(14,var(--s));--s:min(40px,calc((100vw - 32px)/14));width:max-content}
+.b,.c{width:var(--s);height:var(--s)}
+.c{position:relative;border:1px solid var(--ln);margin:-.5px;background:var(--bg)}
+.c i{position:absolute;top:1px;left:2px;font:10px Arial;font-style:normal;color:var(--mut);pointer-events:none}
+.c input{width:100%;height:100%;border:0;background:transparent;color:var(--fg);text-align:center;font:700 20px Arial;padding:8px 0 0;outline:0;caret-color:transparent;border-radius:0}
+.c.hl{background:var(--hl)}.c.cur{background:var(--cur)}.c.ok{background:var(--ok)}.c.no{background:var(--no)}
+.cl{flex:1;min-width:260px;display:grid;gap:18px}
+ol{margin:0;padding:0;list-style:none}
+li.q{padding:5px 8px;border-radius:5px;cursor:pointer;display:flex;gap:8px}
+li.q b{min-width:24px;color:var(--ac)}li.q span{color:var(--mut);font-size:14px;white-space:nowrap}
+li.q:hover,li.q.on{background:var(--hl)}
+li.q.s{opacity:.75}li.q.s::after{content:"✓";color:#2e8b3d;margin-left:auto}li.q.w::after{content:"✗";color:#c0392b;margin-left:auto}
+#res{display:none;margin-top:18px;padding:16px;border:1px solid var(--ln);border-radius:8px;background:var(--pn)}
+#res.on{display:block}#res h2{margin-bottom:6px}.big{font-size:22px;font-weight:700}
+.msg{margin:8px 0;font-weight:700}
+@media print{.top,.cur,#res button{display:none}.c input{color:transparent}.c.hl,.c.cur,.c.ok,.c.no{background:#fff}}
+</style></head><body><main>
+<h1>Қызметтік іссапар: кроссворд</h1><p class="sub">Іскерлік қазақ тілі · 13-апта, 2-сабақ. Торкөзді басып, әріптерді жазыңыз.</p>
+<div class="top"><div class="bar"><button class="p" id="bCheck">Тексеру</button><button id="bLet">Әріпке көмек</button><button id="bWord">Сөзге көмек</button><button id="bClear">Тазалау</button><button id="bAns">Жауаптар</button><button id="bPrint">Басып шығару</button></div><div class="t">Уақыт: <span id="tm">00:00</span></div></div>
+<div class="cur" id="cur">Торкөзді таңдаңыз</div>
+<div class="lay"><div class="gw"><div id="g"></div></div><div class="cl"><div><h2>Көлденеңінен</h2><ol id="qa"></ol></div><div><h2>Тігінен</h2><ol id="qd"></ol></div></div></div>
+<div id="res"></div>
+<script>
+var R=13,C=14;
+var D=[["ӨКІМ",0,10,"A","Басшы шығаратын, қызметкерді іссапарға жіберуді ресімдейтін құжат"],
+["ҚОНАҚҮЙ",1,3,"A","Іссапарда түнеп шығатын орын"],["АВАНС",3,2,"A","Іссапарға шығар алдында алдын ала берілетін қаражат"],
+["МЕРЗІМ",4,7,"A","Іссапардың басталу және аяқталу күндері арасындағы уақыт"],["ТАПСЫРМА",5,0,"A","Іссапарға шығу себебі болатын, орындалуға тиіс жұмыс"],
+["ІССАПАР",8,4,"A","Қызметтік тапсырманы орындау үшін басқа жерге уақытша жіберілу"],["МӨР",12,5,"A","Құжатты растау үшін басылатын таңба"],
+["ЖОЛАҚЫ",0,4,"D","Жол жүргені үшін төленетін ақы"],["БИЛЕТ",1,0,"D","Пойызға немесе ұшаққа отыру үшін алынатын құжат"],
+["КУӘЛІК",0,11,"D","Қызметкердің іссапарда жүргенін растайтын құжат"],["МАҢДАЙТЕР",4,7,"D","Фразеологизм: адал, қажырлы еңбектің нәтижесі, ауыр еңбек (екі сөз, бірге жазылған)"],
+["ПОЙЫЗ",5,2,"D","Рельспен жүретін көлік"],["ЕСЕП",7,5,"D","Іссапар аяқталған соң тапсырылатын құжат"],
+["АҚЖОЛ",8,9,"D","Фразеологизм: жолға шыққан адамға айтылатын игі тілек (екі сөз, бірге жазылған)"]];
+var K={},W=[],g=document.getElementById('g'),cur=null,dir='A',hints=0,t0=0,tick=null,done=false;
+D.forEach(function(x,i){var w={w:x[0],r:x[1],c:x[2],d:x[3],q:x[4],k:[]};W.push(w);
+ for(var j=0;j<w.w.length;j++){var r=w.r+(w.d=='D'?j:0),c=w.c+(w.d=='A'?j:0),k=r*C+c;
+  if(!K[k])K[k]={ch:w.w[j],r:r,c:c,ws:{}};K[k].ws[w.d]=i;w.k.push(k)}});
+var n=0,st={};W.forEach(function(w,i){st[w.k[0]]=1});
+for(var r=0;r<R;r++)for(var c=0;c<C;c++){var k=r*C+c,d=document.createElement('div');
+ if(!K[k]){d.className='b';g.appendChild(d);continue}
+ d.className='c';var num='';if(st[k]){n++;K[k].n=n;num='<i>'+n+'</i>'}
+ d.innerHTML=num+'<input maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false">';
+ K[k].el=d;K[k].in=d.firstChild.nextSibling||d.querySelector('input');K[k].in=d.querySelector('input');(function(k){
+  var inp=K[k].in;inp.addEventListener('focus',function(){pick(k,false)});
+  inp.addEventListener('mousedown',function(){if(cur==k)setTimeout(function(){pick(k,true)},0)});
+  inp.addEventListener('input',function(){var v=inp.value.toUpperCase().replace(/[^A-ZА-ЯЁӘҒҚҢӨҰҮҺІ]/g,'');inp.value=v.slice(-1);clr(k);
+   if(inp.value){start();step(k,1)}save();final()});
+  inp.addEventListener('keydown',function(e){var m={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];
+   if(m){e.preventDefault();var s=K[k],nr=s.r+m[0],nc=s.c+m[1];while(nr>=0&&nr<R&&nc>=0&&nc<C&&!K[nr*C+nc]){nr+=m[0];nc+=m[1]}
+    if(nr>=0&&nr<R&&nc>=0&&nc<C){if(m[0])dir='D';else dir='A';K[nr*C+nc].in.focus()}}
+   else if(e.key=='Backspace'){e.preventDefault();clr(k);if(inp.value){inp.value=''}else step(k,-1,true);save()}
+   else if(e.key=='Delete'){inp.value='';clr(k);save()}
+   else if(e.key=='Tab'||e.key=='Enter'){e.preventDefault();nextWord(e.shiftKey?-1:1)}});
+ })(k);g.appendChild(d)}
+function aw(k){var s=K[k||cur];if(!s)return -1;if(s.ws[dir]!=null)return s.ws[dir];return s.ws.A!=null?s.ws.A:s.ws.D}
+function pick(k,tog){if(tog&&K[k].ws.A!=null&&K[k].ws.D!=null)dir=dir=='A'?'D':'A';cur=k;var i=aw(k);dir=W[i].d;paint()}
+function paint(){for(var k in K)K[k].el.classList.remove('hl','cur');var i=aw();if(i<0)return;
+ W[i].k.forEach(function(k){K[k].el.classList.add('hl')});K[cur].el.classList.add('cur');
+ document.querySelectorAll('li.q').forEach(function(l){l.classList.toggle('on',+l.dataset.i==i)});
+ document.getElementById('cur').innerHTML='<b>'+qn(i)+(W[i].d=='A'?' көлденеңінен':' тігінен')+':</b> '+W[i].q+' <span style="color:var(--mut)">('+W[i].w.length+' әріп)</span>'}
+function qn(i){return K[W[i].k[0]].n}
+function step(k,d,del){var i=aw(k),p=W[i].k.indexOf(k)+d;if(W[i].k[p]!=null){var nk=W[i].k[p];K[nk].in.focus();if(del){K[nk].in.value='';clr(nk)}}}
+function nextWord(d){var o=W.map(function(w,i){return i}).sort(function(a,b){return (W[a].d>W[b].d?1:W[a].d<W[b].d?-1:0)||qn(a)-qn(b)}),p=o.indexOf(aw()),ni=o[(p+d+o.length)%o.length];dir=W[ni].d;K[W[ni].k[0]].in.focus()}
+function clr(k){K[k].el.classList.remove('ok','no')}
+var qs=[['qa','A'],['qd','D']];qs.forEach(function(z){var ol=document.getElementById(z[0]);
+ W.map(function(w,i){return i}).filter(function(i){return W[i].d==z[1]}).sort(function(a,b){return qn(a)-qn(b)}).forEach(function(i){
+  var li=document.createElement('li');li.className='q';li.dataset.i=i;li.innerHTML='<b>'+qn(i)+'</b><div>'+W[i].q+' <span>('+W[i].w.length+' әріп)</span></div>';
+  li.onclick=function(){dir=W[i].d;var f=W[i].k.filter(function(k){return !K[k].in.value})[0];K[f!=null?f:W[i].k[0]].in.focus()};ol.appendChild(li)})});
+function start(){if(tick||done)return;t0=Date.now();tick=setInterval(tm,500)}
+function tm(){var s=Math.floor((Date.now()-t0)/1000);document.getElementById('tm').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2)}
+function allOk(){for(var k in K)if(K[k].in.value.toUpperCase()!=K[k].ch)return false;return true}
+function check(){var ok=0,tot=0,fill=0,rows='';for(var k in K){var v=K[k].in.value.toUpperCase();tot++;K[k].el.classList.remove('ok','no');if(v){fill++;if(v==K[k].ch){ok++;K[k].el.classList.add('ok')}else K[k].el.classList.add('no')}}
+ var wo=0;document.querySelectorAll('li.q').forEach(function(l){l.classList.remove('s','w')});
+ W.forEach(function(w,i){var s=w.k.map(function(k){return K[k].in.value.toUpperCase()}).join(''),st=s==w.w?'✓ дұрыс':(s.length==w.w.length?'✗ қате':'… толық емес');if(s==w.w)wo++;
+  var li=document.querySelector('li.q[data-i="'+i+'"]');if(s==w.w)li.classList.add('s');else if(s.length==w.w.length)li.classList.add('w');
+  rows+='<div>'+qn(i)+' '+(w.d=='A'?'көлд.':'тігінен')+' — '+st+'</div>'});
+ var pct=Math.round(ok/tot*100),r=document.getElementById('res');
+ r.innerHTML='<h2>Нәтиже</h2><div class="big">Дұрыс сөздер: '+wo+' / '+W.length+'</div><div>Дұрыс әріптер: '+ok+' / '+tot+' ('+pct+'%) · толтырылған: '+fill+' / '+tot+'</div><div>Көмек қолданылды: '+hints+' рет · '+document.getElementById('tm').textContent+'</div>'+
+  (wo==W.length?'<div class="msg">Керемет! Барлық жауап дұрыс.</div>':'<div class="msg">Қате немесе бос торкөздерді түзетіп, қайта тексеріңіз.</div>')+'<details><summary>Сөздер бойынша</summary>'+rows+'</details>';
+ r.classList.add('on');r.scrollIntoView({behavior:'smooth',block:'nearest'});if(wo==W.length)final()}
+function final(){if(!done&&allOk()){done=true;clearInterval(tick)}}
+function hintLetter(){if(cur==null)return;var k=cur;if(K[k].in.value!=K[k].ch){K[k].in.value=K[k].ch;hints++;start()}save();final()}
+function hintWord(){var i=aw();if(i<0)return;W[i].k.forEach(function(k){if(K[k].in.value!=K[k].ch){K[k].in.value=K[k].ch;hints++}});start();save();final()}
+function clearAll(){for(var k in K){K[k].in.value='';clr(k)}hints=0;done=false;clearInterval(tick);tick=null;document.getElementById('tm').textContent='00:00';
+ document.getElementById('res').classList.remove('on');document.querySelectorAll('li.q').forEach(function(l){l.classList.remove('s','w')});save()}
+function showAns(){if(!confirm('Барлық жауаптарды көрсету керек пе?'))return;for(var k in K){K[k].in.value=K[k].ch}clearInterval(tick);done=true;save()}
+function save(){try{var o={};for(var k in K)o[k]=K[k].in.value;localStorage.setItem('kross-issapar',JSON.stringify(o))}catch(e){}}
+try{var s=JSON.parse(localStorage.getItem('kross-issapar')||'null');if(s)for(var k in s)if(K[k])K[k].in.value=s[k]}catch(e){}
+document.getElementById('bCheck').onclick=check;document.getElementById('bLet').onclick=hintLetter;document.getElementById('bWord').onclick=hintWord;
+document.getElementById('bClear').onclick=function(){if(confirm('Барлық жазғандарыңыз өшіріледі. Жалғастырасыз ба?'))clearAll()};
+document.getElementById('bAns').onclick=showAns;document.getElementById('bPrint').onclick=function(){window.print()};
+</script></main></body></html>
